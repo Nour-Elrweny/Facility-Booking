@@ -40,4 +40,9 @@ public class CommandInvoker {
             return false;
         }
     }
+
+    //size of history for testing purposes
+    public void getHistorySize() {
+        System.out.println("\n[Invoker] History size: " + history.size());
+    }
 }

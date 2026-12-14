@@ -1,7 +1,6 @@
 package smartcampus;
 
 import smartcampus.Command.*;
-// TODO [Member 1 & Member 2]: Replace stub imports with real classes once ready
 import smartcampus.stubs.*;
 
 public class Main {
@@ -60,5 +59,7 @@ public class Main {
 
         System.out.println("\nU01 Bookings count: " + receiver.listBookingsByUser("U01").size());
         System.out.println("U02 Bookings count: " + receiver.listBookingsByUser("U02").size());
+        
+        invoker.getHistorySize();
     }
 }
