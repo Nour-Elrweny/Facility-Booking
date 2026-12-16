@@ -1,4 +1,5 @@
 # Software Design Patterns – Project README
+Course: CSE336s — Software Design Patterns (Fall 2026)
 
 ## 1. Team Information
 
@@ -24,10 +25,7 @@ This is a Software Design Patterns course project about a desktop application th
 
 ## 3. Java Version
 
-- **Java Version:** [Enter Java Version]
-- **JDK:** [Enter JDK Version]
-- **IDE:** [Enter IDE, if applicable]
-- **Build Tool:** [Maven / Gradle / None]
+Environment: Java (JDK 17+ / NetBeans Ant Project)
 
 ## 4. Run Instructions
 
@@ -56,7 +54,19 @@ javac -d out src/*.java
 java -cp out [MainClassName]
 ```
 
-*Note: Adjust the compilation and execution commands according to the actual project structure and dependencies.*
+Project Structure
+src/
+└── smartcampus/
+    ├── command/                  #  Command Pattern (Booking Operations & Undo)
+    │   ├── Command.java
+    │   ├── CommandInvoker.java
+    │   ├── BookSlotCommand.java
+    │   ├── CancelBookingCommand.java
+    │   └── CompleteBookingCommand.java
+    ├── model/                    # Domain Entities, State, Strategy, Observer & Decorator
+    ├── controller/               # FacilityBookingController (MVC Controller)
+    ├── view/                     # ConsoleBookingView (MVC View)
+    └── Main.java                 #  Runnable End-to-End Demo Entry Point
 
 ## 5. Demonstration Sequence
 
@@ -83,7 +93,5 @@ The following sequence describes the exact order used to demonstrate the applica
 ---
 
 **Repository:** [Enter Repository URL]
-
-**Project:** Software Design Patterns
 
 **Team ID:** [Enter Team ID]
