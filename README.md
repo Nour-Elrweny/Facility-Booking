@@ -56,21 +56,24 @@ java -cp out [MainClassName]
 
 ## 5. Project Structure
 
-The project follows a modular package structure, separating commands, domain models, controllers, and views.
-
+```text
 src/
 └── smartcampus/
-    ├── command/                  #  Command Pattern (Booking Operations & Undo)
+    ├── command/                  # Command Pattern (Booking Operations & Undo)
     │   ├── Command.java
     │   ├── CommandInvoker.java
     │   ├── BookSlotCommand.java
     │   ├── CancelBookingCommand.java
     │   └── CompleteBookingCommand.java
+    │
     ├── model/                    # Domain Entities, State, Strategy, Observer & Decorator
+    │
     ├── controller/               # FacilityBookingController (MVC Controller)
+    │
     ├── view/                     # ConsoleBookingView (MVC View)
-    └── Main.java                 #  Runnable End-to-End Demo Entry Point
-
+    │
+    └── Main.java                 # Runnable End-to-End Demo Entry Point
+```
 
 ## 6. Demonstration Sequence
 
