@@ -71,10 +71,10 @@ src/
     │                               # State, Strategy, Observer & Decorator
     │
     ├── controller/               # MVC Controller
-    │   └── FacilityBookingController
+    │   └── FacilityBookingController.java
     │
     ├── view/                     # MVC View
-    │   └── ConsoleBookingView
+    │   └── ConsoleBookingView.java
     │
     └── Main.java                 # Application Entry Point
 
