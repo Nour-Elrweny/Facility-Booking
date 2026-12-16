@@ -17,7 +17,7 @@ Course: CSE336s — Software Design Patterns (Fall 2026)
 
 ## 2. Assigned Scenario
 
-**Scenario:** [Facility-Booking]
+**Scenario:** Facility Booking
 
 **Description:**
 
@@ -54,21 +54,31 @@ javac -d out src/*.java
 java -cp out [MainClassName]
 ```
 
-Project Structure
+## 5. Project Structure
+
+The project follows a modular package structure, separating commands, domain models, controllers, and views.
+
 src/
 └── smartcampus/
-    ├── command/                  #  Command Pattern (Booking Operations & Undo)
+    ├── command/                  # Command Pattern: Booking Operations & Undo
     │   ├── Command.java
     │   ├── CommandInvoker.java
     │   ├── BookSlotCommand.java
     │   ├── CancelBookingCommand.java
     │   └── CompleteBookingCommand.java
-    ├── model/                    # Domain Entities, State, Strategy, Observer & Decorator
-    ├── controller/               # FacilityBookingController (MVC Controller)
-    ├── view/                     # ConsoleBookingView (MVC View)
-    └── Main.java                 #  Runnable End-to-End Demo Entry Point
+    │
+    ├── model/                    # Domain Entities and Design Patterns
+    │                               # State, Strategy, Observer & Decorator
+    │
+    ├── controller/               # MVC Controller
+    │   └── FacilityBookingController
+    │
+    ├── view/                     # MVC View
+    │   └── ConsoleBookingView
+    │
+    └── Main.java                 # Application Entry Point
 
-## 5. Demonstration Sequence
+## 6. Demonstration Sequence
 
 The following sequence describes the exact order used to demonstrate the application's features and implemented design patterns.
 
