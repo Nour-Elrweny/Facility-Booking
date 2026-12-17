@@ -14,6 +14,13 @@ public class TimeSlot {
     private final String rawEnd;
     private boolean available = true;
 
+    private static int counter = 1;
+    private final String id = "S" + counter++;
+
+    public String getId() {
+        return id;
+    }
+
     public TimeSlot(LocalDate date, LocalTime startTime, LocalTime endTime) {
         if (!endTime.isAfter(startTime)) {
             throw new IllegalArgumentException("End time must be after start time.");
@@ -103,6 +110,6 @@ public class TimeSlot {
 
     @Override
     public String toString() {
-        return rawDate + " [" + rawStart + "-" + rawEnd + "]";
+        return id + " - " + rawDate + " [" + rawStart + "-" + rawEnd + "]";
     }
 }

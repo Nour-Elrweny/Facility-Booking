@@ -135,7 +135,7 @@ public class BookingController {
         List<TimeSlot> freeSlots = facade.getAvailableSlots(facilityId);
         TimeSlot matchedSlot = null;
         for (TimeSlot slot : freeSlots) {
-            if (slot.toString().equalsIgnoreCase(slotId.trim())) {
+            if (slot.getId().equalsIgnoreCase(slotId.trim())) {
                 matchedSlot = slot;
                 break;
             }
