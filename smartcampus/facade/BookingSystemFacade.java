@@ -1,96 +1,154 @@
-package facade;
+package smartcampus.facade;
 
-import command.*;
-import common.BookingException;
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
-import model.*;
-import observer.*;
-import strategy.*;
+import java.util.Map;
+import smartcampus.Command.BookSlotCommand;
+import smartcampus.Command.CancelBookingCommand;
+import smartcampus.Command.CommandInvoker;
+import smartcampus.Command.CompleteBookingCommand;
+import smartcampus.decorator.Facility;
+import smartcampus.model.Booking;
+import smartcampus.model.TimeSlot;
+import smartcampus.model.User;
+import smartcampus.model.UserCategory;
+import smartcampus.observer.AuditLogObserver;
+import smartcampus.observer.BookingEventManager;
+import smartcampus.observer.BookingEventType;
+import smartcampus.observer.UserConfirmationNotifier;
+import smartcampus.strategy.BookingPolicy;
 
 /**
  *
  * @author El-Noby
  */
+
+
 public class BookingSystemFacade {
-    private final CampusRepository repository;
-    private final PolicyEngine policyEngine;
+    private final Map<String, User> users = new HashMap<>();
+    private final Map<String, Facility> facilities = new HashMap<>();
+    private final Map<String, Booking> bookings = new HashMap<>();
     private final BookingEventManager eventManager;
     private final CommandInvoker invoker;
     private final UserConfirmationNotifier userNotifier;
     private final AuditLogObserver auditLog;
+    private BookingPolicy activePolicy;
+    private int bookingCounter = 1;
 
     public BookingSystemFacade() {
-        this.repository = new CampusRepository();
-        this.policyEngine = new PolicyEngine(new StandardBookingPolicy());
         this.eventManager = new BookingEventManager();
         this.invoker = new CommandInvoker();
-
-        // Observers register themselves automatically in their constructors
         this.userNotifier = new UserConfirmationNotifier(eventManager);
         this.auditLog = new AuditLogObserver(eventManager);
-
-        this.repository.loadSampleData();
     }
 
-    public void registerUser(String id, String name, UserRole role) {
-        if (repository.findUserById(id) != null) {
-            throw new BookingException("User ID already exists: " + id);
+    public void registerUser(String id, String name, UserCategory category) {
+        if (users.containsKey(id)) {
+            throw new IllegalArgumentException("User ID already exists: " + id);
         }
-        repository.addUser(new User(id, name, role));
+        users.put(id, new User(id, name, category));
+    }
+
+    public void addFacility(Facility facility) {
+        if (facility == null) {
+            throw new IllegalArgumentException("Facility cannot be null.");
+        }
+        facilities.put(facility.getId(), facility);
     }
 
     public List<Facility> getAllFacilities() {
-        return repository.getAllFacilities();
+        return new ArrayList<>(facilities.values());
     }
 
     public List<TimeSlot> getAvailableSlots(String facilityId) {
-        Facility facility = repository.findFacilityById(facilityId);
+        Facility facility = facilities.get(facilityId);
         if (facility == null) {
-            throw new BookingException("Facility not found: " + facilityId);
+            throw new IllegalArgumentException("Facility not found: " + facilityId);
         }
-        return facility.getAvailableSlots();
+        return facility.getFreeSlots();
     }
 
     public void setBookingPolicy(BookingPolicy policy) {
-        policyEngine.setPolicy(policy);
+        this.activePolicy = policy;
     }
 
-    public void bookFacility(String userId, String facilityId, String slotId, int attendees) {
-        User user = repository.findUserById(userId);
-        if (user == null) throw new BookingException("User not found: " + userId);
-
-        Facility facility = repository.findFacilityById(facilityId);
-        if (facility == null) throw new BookingException("Facility not found: " + facilityId);
-
-        TimeSlot targetSlot = null;
-        for (TimeSlot slot : facility.getTimeSlots()) {
-            if (slot.getId().equals(slotId)) {
-                targetSlot = slot;
-                break;
-            }
+    public Booking bookFacility(String userId, String facilityId, TimeSlot slot, int attendees) {
+        User user = users.get(userId);
+        if (user == null) {
+            throw new IllegalArgumentException("User not found: " + userId);
         }
-        if (targetSlot == null) throw new BookingException("TimeSlot not found: " + slotId);
+        Facility facility = facilities.get(facilityId);
+        if (facility == null) {
+            throw new IllegalArgumentException("Facility not found: " + facilityId);
+        }
+        if (slot == null) {
+            throw new IllegalArgumentException("TimeSlot cannot be null.");
+        }
+        if (activePolicy != null && !activePolicy.isAllowed(userId, facilityId, slot, attendees)) {
+            throw new IllegalStateException("Rejected by policy: " + activePolicy.getPolicyName());
+        }
+        if (attendees <= 0 || attendees > facility.getCapacity() || !facility.isSlotFree(slot)) {
+            throw new IllegalStateException("Invalid attendees or slot is not free.");
+        }
 
-        BookingCommand cmd = new CreateBookingCommand(
-                repository, policyEngine, eventManager, user, facility, targetSlot, attendees);
-        invoker.executeCommand(cmd);
+        String bookingId = "BK-" + (bookingCounter++);
+        Booking booking = new Booking(bookingId, user, facility, slot, attendees);
+        bookings.put(bookingId, booking);
+        eventManager.notifyObservers(BookingEventType.CREATED, booking);
+        return booking;
     }
 
-    public void cancelBooking(String bookingId) {
-        BookingCommand cmd = new CancelBookingCommand(repository, eventManager, bookingId);
-        invoker.executeCommand(cmd);
+    public boolean executeBookSlot(String userId, String facilityId, TimeSlot slot, int attendees, BookingPolicy policy) {
+        BookSlotCommand cmd = new BookSlotCommand(this, userId, facilityId, slot, attendees, policy);
+        return invoker.executeCommand(cmd);
     }
 
-    public void completeBooking(String bookingId) {
-        BookingCommand cmd = new CompleteBookingCommand(repository, eventManager, bookingId);
-        invoker.executeCommand(cmd);
+    public boolean cancelBooking(String bookingId) {
+        Booking booking = bookings.get(bookingId);
+        if (booking == null) {
+            throw new IllegalArgumentException("Booking not found: " + bookingId);
+        }
+        CancelBookingCommand cmd = new CancelBookingCommand(this, bookingId);
+        boolean ok = invoker.executeCommand(cmd);
+        if (ok) {
+            eventManager.notifyObservers(BookingEventType.CANCELLED, booking);
+        }
+        return ok;
+    }
+
+    public boolean completeBooking(String bookingId) {
+        Booking booking = bookings.get(bookingId);
+        if (booking == null) {
+            throw new IllegalArgumentException("Booking not found: " + bookingId);
+        }
+        CompleteBookingCommand cmd = new CompleteBookingCommand(this, bookingId);
+        boolean ok = invoker.executeCommand(cmd);
+        if (ok) {
+            eventManager.notifyObservers(BookingEventType.COMPLETED, booking);
+        }
+        return ok;
+    }
+
+    public Booking getBookingById(String bookingId) {
+        return bookings.get(bookingId);
     }
 
     public List<Booking> getUserBookings(String userId) {
-        if (repository.findUserById(userId) == null) {
-            throw new BookingException("User not found: " + userId);
+        if (!users.containsKey(userId)) {
+            throw new IllegalArgumentException("User not found: " + userId);
         }
-        return repository.getBookingsByUser(userId);
+        List<Booking> result = new ArrayList<>();
+        for (Booking b : bookings.values()) {
+            if (userId.equals(b.getUserId())) {
+                result.add(b);
+            }
+        }
+        return result;
+    }
+
+    public CommandInvoker getInvoker() {
+        return invoker;
     }
 
     public BookingEventManager getEventManager() {

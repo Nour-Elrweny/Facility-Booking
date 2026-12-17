@@ -1,22 +1,25 @@
 package smartcampus.Command;
 
-// TODO [Member 1]: Change stub import to real receiver/model/facade import
-import smartcampus.stubs.BookingReceiverStub;
+import smartcampus.facade.BookingSystemFacade;
+import smartcampus.model.Booking;
 
 public class CompleteBookingCommand implements Command {
-    // TODO [Member 1 / Member 5]: Swap BookingReceiverStub for real receiver/facade type
-    private final BookingReceiverStub receiver;
+    private final BookingSystemFacade facade;
     private final String bookingId;
 
-    public CompleteBookingCommand(BookingReceiverStub receiver, String bookingId) {
-        this.receiver = receiver;
+    public CompleteBookingCommand(BookingSystemFacade facade, String bookingId) {
+        this.facade = facade;
         this.bookingId = bookingId;
     }
 
     @Override
     public boolean execute() {
-        // TODO [Member 1]: Call final complete method on receiver/model
-        return receiver.completeBooking(bookingId);
+        Booking booking = facade.getBookingById(bookingId);
+        if (booking == null) {
+            throw new IllegalArgumentException("Booking not found: " + bookingId);
+        }
+        booking.complete(); // Delegates to BookingState
+        return true;
     }
 
     @Override

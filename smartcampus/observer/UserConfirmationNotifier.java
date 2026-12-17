@@ -1,11 +1,12 @@
-package observer;
+package smartcampus.observer;
 
-import model.Booking;
+import smartcampus.model.Booking;
 
 /**
  *
  * @author El-Noby
  */
+
 public class UserConfirmationNotifier implements BookingObserver {
     private final BookingSubject subject;
 
@@ -25,8 +26,14 @@ public class UserConfirmationNotifier implements BookingObserver {
     @Override
     public void onBookingEvent(BookingEventType eventType, Booking booking) {
         if (booking == null) return;
-        System.out.println("[User Notification] To " + booking.getUser().getName()
-                + ": Booking " + booking.getId()
-                + " (" + booking.getFacility().getName() + ") is " + eventType);
+        String userName = (booking.getUser() != null)
+                ? booking.getUser().getName()
+                : booking.getUserId();
+        String facilityName = (booking.getFacility() != null)
+                ? booking.getFacility().getName()
+                : booking.getFacilityId();
+        System.out.println("[User Notification] To " + userName
+                + ": Booking " + booking.getBookingId()
+                + " (" + facilityName + ") is " + eventType);
     }
 }

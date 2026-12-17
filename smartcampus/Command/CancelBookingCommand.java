@@ -1,33 +1,42 @@
 package smartcampus.Command;
 
-// TODO [Member 1]: Change stub import to real receiver/model/facade import
-import smartcampus.stubs.BookingReceiverStub;
+import smartcampus.facade.BookingSystemFacade;
+import smartcampus.model.Booking;
+import smartcampus.state.ConfirmedState;
 
 public class CancelBookingCommand implements Command {
-    // TODO [Member 1 / Member 5]: Swap BookingReceiverStub for real receiver/facade type
-    private final BookingReceiverStub receiver;
+    private final BookingSystemFacade facade;
     private final String bookingId;
-    private boolean didCancel = false;
+    private boolean cancelled = false;
 
-    public CancelBookingCommand(BookingReceiverStub receiver, String bookingId) {
-        this.receiver = receiver;
+    public CancelBookingCommand(BookingSystemFacade facade, String bookingId) {
+        this.facade = facade;
         this.bookingId = bookingId;
     }
 
     @Override
     public boolean execute() {
-        // TODO [Member 1]: Call final cancel method on receiver/model
-        didCancel = receiver.cancelBooking(bookingId);
-        return didCancel;
+        Booking booking = facade.getBookingById(bookingId);
+        if (booking == null) {
+            throw new IllegalArgumentException("Booking not found: " + bookingId);
+        }
+        booking.cancel(); // Delegates to BookingState and frees slot
+        cancelled = true;
+        return true;
     }
 
     @Override
     public void undo() {
-        if (!didCancel) {
+        if (!cancelled) {
             throw new IllegalStateException("Cannot undo an unsuccessful cancellation.");
         }
-        // TODO [Member 1]: Replace with real reconfirm/restore method if supported
-        receiver.reconfirmBooking(bookingId);
+        Booking booking = facade.getBookingById(bookingId);
+        if (booking == null || booking.getSlot() == null || !booking.getSlot().isAvailable()) {
+            throw new IllegalStateException("Cannot undo cancellation.");
+        }
+        booking.getSlot().setAvailable(false);
+        booking.setState(new ConfirmedState());
+        cancelled = false;
     }
 
     @Override

@@ -1,29 +1,26 @@
 package smartcampus.Command;
 
-// TODO [Member 1 & Member 2]: Change stub imports to real model/policy/facade imports
-import smartcampus.stubs.Booking;
-import smartcampus.stubs.BookingPolicy;
-import smartcampus.stubs.BookingReceiverStub;
-import smartcampus.stubs.TimeSlot;
+import smartcampus.facade.BookingSystemFacade;
+import smartcampus.model.Booking;
+import smartcampus.model.TimeSlot;
+import smartcampus.strategy.BookingPolicy;
 
 public class BookSlotCommand implements Command {
-    // TODO [Member 1 / Member 5]: Swap BookingReceiverStub for real receiver/facade type
-    private final BookingReceiverStub receiver;
+    private final BookingSystemFacade facade;
     private final String userId;
     private final String facilityId;
     private final TimeSlot slot;
     private final int attendees;
     private final BookingPolicy policy;
-
     private Booking createdBooking;
 
-    public BookSlotCommand(BookingReceiverStub receiver,
+    public BookSlotCommand(BookingSystemFacade facade,
                            String userId,
                            String facilityId,
                            TimeSlot slot,
                            int attendees,
                            BookingPolicy policy) {
-        this.receiver = receiver;
+        this.facade = facade;
         this.userId = userId;
         this.facilityId = facilityId;
         this.slot = slot;
@@ -33,8 +30,11 @@ public class BookSlotCommand implements Command {
 
     @Override
     public boolean execute() {
-        // TODO [Member 1 & Member 2]: Call final receiver/model booking method
-        createdBooking = receiver.createBooking(userId, facilityId, slot, attendees, policy);
+        BookingPolicy previous = null;
+        if (policy != null) {
+            facade.setBookingPolicy(policy);
+        }
+        createdBooking = facade.bookFacility(userId, facilityId, slot, attendees);
         return createdBooking != null;
     }
 
@@ -43,14 +43,13 @@ public class BookSlotCommand implements Command {
         if (createdBooking == null) {
             throw new IllegalStateException("No booking created to undo.");
         }
-        // TODO [Member 1]: Revert booking using final cancellation method
-        receiver.cancelBooking(createdBooking.getBookingId());
+        facade.cancelBooking(createdBooking.getBookingId());
     }
 
     @Override
     public String getDescription() {
-        String policyLabel = (policy != null) ? policy.getPolicyName() : "NONE";
+        String policyName = (policy != null) ? policy.getPolicyName() : "DEFAULT";
         return "BookSlotCommand[user=" + userId + ", facility=" + facilityId
-                + ", slot=" + slot + ", attendees=" + attendees + ", policy=" + policyLabel + "]";
+                + ", slot=" + slot + ", attendees=" + attendees + ", policy=" + policyName + "]";
     }
 }

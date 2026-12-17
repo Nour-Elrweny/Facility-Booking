@@ -1,6 +1,6 @@
-package observer;
+package smartcampus.observer;
 
-import model.Booking;
+import smartcampus.model.Booking;
 /**
  *
  * @author El-Noby

@@ -1,13 +1,15 @@
-package observer;
+
+package smartcampus.observer;
 
 import java.util.ArrayList;
 import java.util.List;
-import model.Booking;
-
+import smartcampus.model.Booking;
 /**
  *
  * @author El-Noby
  */
+
+
 public class BookingEventManager implements BookingSubject {
     private final List<BookingObserver> observers = new ArrayList<>();
     private BookingEventType latestEventType;
