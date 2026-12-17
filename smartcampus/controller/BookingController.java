@@ -2,6 +2,7 @@ package smartcampus.controller;
 
 import java.util.List;
 import smartcampus.decorator.Facility;
+import smartcampus.facade.BookingSystemFacade;
 import smartcampus.model.Booking;
 import smartcampus.model.TimeSlot;
 import smartcampus.model.User;
@@ -10,250 +11,208 @@ import smartcampus.strategy.BookingPolicy;
 import smartcampus.view.ConsoleView;
 
 public class BookingController {
-
-    public interface Backend {
-
-        void registerUser(User user);
-
-        List<Facility> getFacilities();
-
-        List<TimeSlot> getAvailableSlots(String facilityId);
-
-        Booking bookFacility(String userId, String facilityId,
-                             String slotId, int attendees);
-
-        void cancelBooking(String bookingId);
-
-        void completeBooking(String bookingId);
-
-        User getUser(String userId);
-
-        List<Booking> getUserBookings(String userId);
-
-        void switchPolicy(BookingPolicy policy);
-    }
-
-    private final Backend backend;
+    private final BookingSystemFacade facade;
     private final ConsoleView view;
     private final List<BookingPolicy> policies;
 
-    public BookingController(Backend backend, ConsoleView view,
+    public BookingController(BookingSystemFacade facade,
+                             ConsoleView view,
                              List<BookingPolicy> policies) {
-
-        this.backend = backend;
+        this.facade = facade;
         this.view = view;
         this.policies = policies;
     }
 
     public void start() {
-
         while (true) {
-
             view.showMenu();
-
-            if (!view.hasInput()) { //just in case the input stream is closed, we exit gracefully
+            if (!view.hasInput()) {
                 view.displayMessage("Input stream closed. Exiting.");
                 return;
             }
 
             String option = view.readInput("Choose an option: ");
-
-            switch (option) {
-
-                case "1": {
-                    String id = view.readInput("User ID: ");
-                    String name = view.readInput("Name: ");
-                    String category = view.readInput(
-                            "Category (STUDENT/FACULTY/STAFF): ");
-
-                    UserCategory role;
-
-                    if (category.equalsIgnoreCase("STUDENT")) {
-                        role = UserCategory.STUDENT;
-                    } else if (category.equalsIgnoreCase("FACULTY")) {
-                        role = UserCategory.FACULTY;
-                    } else if (category.equalsIgnoreCase("STAFF")) {
-                        role = UserCategory.STAFF;
-                    } else {
-                        view.displayMessage("Invalid user category.");
+            try {
+                switch (option) {
+                    case "1": {
+                        String id = view.readInput("User ID: ");
+                        String name = view.readInput("Name: ");
+                        String category = view.readInput("Category (STUDENT/FACULTY/STAFF): ");
+                        UserCategory role = parseCategory(category);
+                        handleRegisterUser(id, name, role);
                         break;
                     }
-
-                    handleRegisterUser(id, name, role);
-                    break;
-                }
-
-                case "2":
-                    handleViewFacilities();
-                    break;
-
-                case "3": {
-                    String userId = view.readInput("User ID: ");
-                    String facilityId = view.readInput("Facility ID: ");
-                    String slotId = view.readInput("Slot ID: ");
-                    String input = view.readInput("Number of attendees: ");
-
-                    if (!input.matches("[0-9]{1,9}")) {
-                        view.displayMessage("Invalid number of attendees.");
+                    case "2":
+                        handleViewFacilities();
+                        break;
+                    case "3": {
+                        String userId = view.readInput("User ID: ");
+                        String facilityId = view.readInput("Facility ID: ");
+                        String slotId = view.readInput("Slot ID: ");
+                        String input = view.readInput("Number of attendees: ");
+                        if (!input.matches("[0-9]{1,9}")) {
+                            view.displayMessage("Invalid number of attendees.");
+                            break;
+                        }
+                        int attendees = Integer.parseInt(input);
+                        handleBookFacility(userId, facilityId, slotId, attendees);
                         break;
                     }
-
-                    int attendees = Integer.parseInt(input);
-
-                    handleBookFacility(userId, facilityId,
-                                       slotId, attendees);
-                    break;
+                    case "4": {
+                        String bookingId = view.readInput("Booking ID: ");
+                        handleCancelBooking(bookingId);
+                        break;
+                    }
+                    case "5": {
+                        String bookingId = view.readInput("Booking ID: ");
+                        handleCompleteBooking(bookingId);
+                        break;
+                    }
+                    case "6": {
+                        String userId = view.readInput("User ID: ");
+                        handleViewUserBookings(userId);
+                        break;
+                    }
+                    case "7":
+                        choosePolicy();
+                        break;
+                    case "8":
+                        handleUndoLast();
+                        break;
+                    case "0":
+                        view.displayMessage("Goodbye.");
+                        return;
+                    default:
+                        view.displayMessage("Invalid menu option.");
                 }
-
-                case "4": {
-                    String bookingId = view.readInput("Booking ID: ");
-                    handleCancelBooking(bookingId);
-                    break;
-                }
-
-                case "5": {
-                    String bookingId = view.readInput("Booking ID: ");
-                    handleCompleteBooking(bookingId);
-                    break;
-                }
-
-                case "6": {
-                    String userId = view.readInput("User ID: ");
-                    handleViewUserBookings(userId);
-                    break;
-                }
-
-                case "7":
-                    choosePolicy();
-                    break;
-
-                case "0":
-                    view.displayMessage("Goodbye.");
-                    return;
-
-                default:
-                    view.displayMessage("Invalid menu option.");
+            } catch (IllegalArgumentException | IllegalStateException ex) {
+                view.displayError(ex.getMessage());
             }
         }
     }
 
-    public void handleRegisterUser(String id, String name,
-                                   UserCategory role) {
+    private UserCategory parseCategory(String category) {
+        if (category == null) {
+            throw new IllegalArgumentException("Invalid user category.");
+        }
+        if (category.equalsIgnoreCase("STUDENT")) {
+            return UserCategory.STUDENT;
+        }
+        if (category.equalsIgnoreCase("FACULTY")) {
+            return UserCategory.FACULTY;
+        }
+        if (category.equalsIgnoreCase("STAFF")) {
+            return UserCategory.STAFF;
+        }
+        throw new IllegalArgumentException("Invalid user category.");
+    }
 
-        if (id.isEmpty() || name.isEmpty()) {
+    public void handleRegisterUser(String id, String name, UserCategory role) {
+        if (id == null || id.isBlank() || name == null || name.isBlank()) {
             view.displayMessage("User ID and name cannot be empty.");
             return;
         }
-
-        User user = new User(id, name, role);
-        backend.registerUser(user);
-
+        facade.registerUser(id, name, role);
         view.displayMessage("User registered successfully.");
     }
 
     public void handleViewFacilities() {
-
-        List<Facility> facilities = backend.getFacilities();
-
+        List<Facility> facilities = facade.getAllFacilities();
         view.displayFacilities(facilities);
-
         for (Facility facility : facilities) {
-
-            List<TimeSlot> slots =
-                    backend.getAvailableSlots(facility.getId());
-
+            List<TimeSlot> slots = facade.getAvailableSlots(facility.getId());
             view.displayAvailableSlots(facility, slots);
         }
     }
 
-    public void handleBookFacility(String userId, String facilityId,
-                                   String slotId, int attendees) {
-
+    public void handleBookFacility(String userId, String facilityId, String slotId, int attendees) {
         if (attendees <= 0) {
             view.displayMessage("Attendees must be positive.");
             return;
         }
 
-        Booking booking = backend.bookFacility(
-                userId, facilityId, slotId, attendees);
+        List<TimeSlot> freeSlots = facade.getAvailableSlots(facilityId);
+        TimeSlot matchedSlot = null;
+        for (TimeSlot slot : freeSlots) {
+            if (slot.toString().equalsIgnoreCase(slotId.trim())) {
+                matchedSlot = slot;
+                break;
+            }
+        }
 
+        if (matchedSlot == null) {
+            throw new IllegalArgumentException("Available slot not found matching: " + slotId);
+        }
+
+        Booking booking = facade.bookFacility(userId, facilityId, matchedSlot, attendees);
         if (booking == null) {
             view.displayMessage("Booking failed.");
             return;
         }
-
         view.displayMessage("Booking created: " + booking);
     }
 
     public void handleCancelBooking(String bookingId) {
-
-        backend.cancelBooking(bookingId);
-
-        view.displayMessage("Booking cancelled successfully.");
+        boolean ok = facade.cancelBooking(bookingId);
+        if (ok) {
+            view.displayMessage("Booking cancelled successfully.");
+        } else {
+            view.displayMessage("Booking could not be cancelled.");
+        }
     }
 
-    public void handleCompleteBooking(String bookingId) {
-
-        backend.completeBooking(bookingId);
-
-        view.displayMessage("Booking completed successfully.");
+   public void handleCompleteBooking(String bookingId) {
+        boolean ok = facade.completeBooking(bookingId);
+        if (ok) {
+            view.displayMessage("Booking completed successfully.");
+        } else {
+            view.displayMessage("Booking could not be completed.");
+        }
     }
 
     public void handleViewUserBookings(String userId) {
-
-        User user = backend.getUser(userId);
-
+        User user = facade.getUserById(userId);
         if (user == null) {
             view.displayMessage("User not found.");
             return;
         }
-
-        List<Booking> bookings = backend.getUserBookings(userId);
-
+        List<Booking> bookings = facade.getUserBookings(userId);
         view.displayUserBookings(user, bookings);
     }
 
     public void handleSwitchPolicy(BookingPolicy policy) {
-
         if (policy == null) {
             view.displayMessage("Invalid booking policy.");
             return;
         }
+        facade.setBookingPolicy(policy);
+        view.displayMessage("Booking policy switched to: " + policy.getPolicyName());
+    }
 
-        backend.switchPolicy(policy);
-
-        view.displayMessage("Booking policy switched successfully.");
+    public void handleUndoLast() {
+        boolean undone = facade.getInvoker().undoLast();
+        view.displayMessage(undone ? "Last command undone." : "Nothing to undo.");
     }
 
     private void choosePolicy() {
-
-        if (policies.isEmpty()) {
+        if (policies == null || policies.isEmpty()) {
             view.displayMessage("No booking policies configured.");
             return;
         }
-
         for (int i = 0; i < policies.size(); i++) {
-
             BookingPolicy policy = policies.get(i);
-
-            view.displayMessage(
-                    (i + 1) + ". " + policy.getClass().getSimpleName());
+            view.displayMessage((i + 1) + ". " + policy.getPolicyName());
         }
-
         String input = view.readInput("Choose policy: ");
-
         if (!input.matches("[0-9]{1,9}")) {
             view.displayMessage("Invalid policy selection.");
             return;
         }
-
         int choice = Integer.parseInt(input);
-
         if (choice < 1 || choice > policies.size()) {
             view.displayMessage("Invalid policy selection.");
             return;
         }
-
         handleSwitchPolicy(policies.get(choice - 1));
     }
 }

@@ -20,11 +20,8 @@ import smartcampus.observer.UserConfirmationNotifier;
 import smartcampus.strategy.BookingPolicy;
 
 /**
- *
  * @author El-Noby
  */
-
-
 public class BookingSystemFacade {
     private final Map<String, User> users = new HashMap<>();
     private final Map<String, Facility> facilities = new HashMap<>();
@@ -48,6 +45,15 @@ public class BookingSystemFacade {
             throw new IllegalArgumentException("User ID already exists: " + id);
         }
         users.put(id, new User(id, name, category));
+    }
+
+    //added by salsabil
+    public User getUserById(String userId) {
+        return users.get(userId);
+    }
+    //added by salsabil
+    public List<User> getAllUsers() {
+        return new ArrayList<>(users.values());
     }
 
     public void addFacility(Facility facility) {

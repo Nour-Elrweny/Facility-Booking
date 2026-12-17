@@ -19,11 +19,15 @@ public class ConsoleView {
         System.out.println("5. Complete booking");
         System.out.println("6. View user bookings");
         System.out.println("7. Switch booking policy");
+        System.out.println("8. Undo last action");
         System.out.println("0. Exit");
     }
 
     public String readInput(String prompt) {
         System.out.print(prompt);
+        if (!scanner.hasNextLine()) {
+            return "";
+        }
         return scanner.nextLine().trim();
     }
 
@@ -32,12 +36,14 @@ public class ConsoleView {
     }
 
     public void displayFacilities(List<Facility> facilities) {
-        if (facilities.isEmpty()) {
+        if (facilities == null || facilities.isEmpty()) {
             displayMessage("No facilities found.");
             return;
         }
         for (Facility facility : facilities) {
-            System.out.println(facility.getId() + " - " + facility.getName());
+            System.out.println(facility.getId() + " - " + facility.getName()
+                    + " (Cap: " + facility.getCapacity()
+                    + ", Rate: $" + facility.getBaseHourlyRate() + "/hr)");
         }
     }
 
@@ -50,13 +56,20 @@ public class ConsoleView {
                 found = true;
             }
         }
-        if (!found) displayMessage("No available slots.");
+        if (!found) {
+            displayMessage("No available slots.");
+        }
     }
 
     public void displayUserBookings(User user, List<Booking> bookings) {
         System.out.println("Bookings for " + user.getName() + ":");
-        if (bookings.isEmpty()) displayMessage("No bookings found.");
-        for (Booking booking : bookings) System.out.println(booking);
+        if (bookings == null || bookings.isEmpty()) {
+            displayMessage("No bookings found.");
+            return;
+        }
+        for (Booking booking : bookings) {
+            System.out.println("  " + booking);
+        }
     }
 
     public void displayMessage(String message) {

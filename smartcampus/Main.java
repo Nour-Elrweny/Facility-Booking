@@ -1,78 +1,76 @@
 package smartcampus;
+
 import java.util.List;
 import smartcampus.Command.BookSlotCommand;
 import smartcampus.Command.CancelBookingCommand;
 import smartcampus.Command.CommandInvoker;
 import smartcampus.Command.CompleteBookingCommand;
+import smartcampus.controller.BookingController;
+import smartcampus.decorator.AVEquipmentDecorator;
 import smartcampus.decorator.BasicFacility;
+import smartcampus.decorator.CateringServiceDecorator;
 import smartcampus.decorator.Facility;
 import smartcampus.facade.BookingSystemFacade;
 import smartcampus.model.TimeSlot;
-import smartcampus.model.User;
 import smartcampus.model.UserCategory;
 import smartcampus.strategy.BookingPolicy;
 import smartcampus.strategy.FacultyPriorityPolicy;
 import smartcampus.strategy.StudentDurationLimitPolicy;
-
-
+import smartcampus.view.ConsoleView;
 
 public class Main {
     public static void main(String[] args) {
         BookingSystemFacade facade = new BookingSystemFacade();
         CommandInvoker invoker = facade.getInvoker();
+        ConsoleView view = new ConsoleView();
 
-        User u1 = new User("U01", "Sara", UserCategory.STUDENT);
-        User u2 = new User("U02", "Dr. Noha", UserCategory.FACULTY);
-        facade.registerUser(u1.getUserId(), u1.getName(), u1.getCategory());
-        facade.registerUser(u2.getUserId(), u2.getName(), u2.getCategory());
+        // 1. Seed sample users
+        facade.registerUser("U01", "Sara", UserCategory.STUDENT);
+        facade.registerUser("U02", "Dr. Noha", UserCategory.FACULTY);
+        facade.registerUser("U03", "Omar", UserCategory.STAFF);
 
-        TimeSlot slot1 = new TimeSlot("2026-12-16", "09:00", "11:00");
-        TimeSlot slot2 = new TimeSlot("2026-12-16", "12:00", "14:00");
-        TimeSlot threeHours = new TimeSlot("2026-12-20", "09:00", "12:00");
+        // 2. Seed time slots
+        TimeSlot slotMorning = new TimeSlot("2026-12-18", "09:00", "11:00");
+        TimeSlot slotMidday = new TimeSlot("2026-12-18", "12:00", "14:00");
+        TimeSlot slotThreeHours = new TimeSlot("2026-12-18", "14:00", "17:00");
 
-        BasicFacility f1 = new BasicFacility("F01", "Study Room", "STUDY_ROOM", 6, 5.0);
-        f1.addTimeSlot(slot1);
-        f1.addTimeSlot(slot2);
-        f1.addTimeSlot(threeHours);
+        // 3. Seed base & decorated facilities (Decorator pattern)
+        BasicFacility studyRoomBase = new BasicFacility("F01", "Study Room A", "STUDY_ROOM", 6, 5.0);
+        studyRoomBase.addTimeSlot(slotMorning);
+        studyRoomBase.addTimeSlot(slotThreeHours);
 
-        BasicFacility f2 = new BasicFacility("F02", "Meeting Room", "MEETING_ROOM", 15, 10.0);
-        f2.addTimeSlot(new TimeSlot("2026-12-16", "12:00", "14:00"));
+        Facility hallDecorated = new CateringServiceDecorator(
+                new AVEquipmentDecorator(
+                        new BasicFacility("F02", "Seminar Hall B", "SEMINAR_HALL", 30, 20.0),
+                        10.0),
+                15.0);
+        hallDecorated.addTimeSlot(slotMidday);
 
-        facade.addFacility(f1);
-        facade.addFacility(f2);
+        facade.addFacility(studyRoomBase);
+        facade.addFacility(hallDecorated);
 
-        List<User> users = List.of(u1, u2);
-        List<Facility> facilities = List.of(f1, f2);
+        // 4. Configure policies (Strategy pattern)
+        List<BookingPolicy> policies = List.of(
+                new StudentDurationLimitPolicy(facade.getAllUsers(), facade.getAllFacilities()),
+                new FacultyPriorityPolicy(facade.getAllUsers(), facade.getAllFacilities())
+        );
+        BookingPolicy studentPolicy = policies.get(0);
+        BookingPolicy facultyPolicy = policies.get(1);
 
-        BookingPolicy studentPolicy = new StudentDurationLimitPolicy(users, facilities);
-        BookingPolicy facultyPolicy = new FacultyPriorityPolicy(users, facilities);
-
-        // 1. Valid booking under StudentDurationLimitPolicy (2 hours)
-        invoker.executeCommand(new BookSlotCommand(facade, "U01", "F01", slot1, 4, studentPolicy));
-
-        // 2. Policy rejection test (3 hours > 2-hour student limit)
-        invoker.executeCommand(new BookSlotCommand(facade, "U01", "F01", threeHours, 3, studentPolicy));
-
-        // 3. Overlapping / already booked slot rejection test
-        invoker.executeCommand(new BookSlotCommand(facade, "U02", "F01", slot1, 3, facultyPolicy));
-
-        // 4. Valid booking under FacultyPriorityPolicy
-        invoker.executeCommand(new BookSlotCommand(facade, "U02", "F02", f2.getFreeSlots().get(0), 10, facultyPolicy));
-
-        // 5. Cancel BK-1 -> slot1 becomes available again
+        // 5. Reproducible scripted demonstration of core flows & invalid cases
+        System.out.println("=== Automated Scenario D Demonstration ===");
+        invoker.executeCommand(new BookSlotCommand(facade, "U01", "F01", slotMorning, 4, studentPolicy));
+        invoker.executeCommand(new BookSlotCommand(facade, "U01", "F01", slotThreeHours, 3, studentPolicy));
+        invoker.executeCommand(new BookSlotCommand(facade, "U02", "F01", slotMorning, 3, facultyPolicy));
+        invoker.executeCommand(new BookSlotCommand(facade, "U02", "F02", slotMidday, 12, facultyPolicy));
         invoker.executeCommand(new CancelBookingCommand(facade, "BK-1"));
-
-        // 6. Re-book slot1 after cancellation
-        invoker.executeCommand(new BookSlotCommand(facade, "U02", "F01", slot1, 4, facultyPolicy));
-
-        // 7. Complete BK-2, then try invalid cancel on completed booking
+        invoker.executeCommand(new BookSlotCommand(facade, "U02", "F01", slotMorning, 4, facultyPolicy));
         invoker.executeCommand(new CompleteBookingCommand(facade, "BK-2"));
         invoker.executeCommand(new CancelBookingCommand(facade, "BK-2"));
-
-        // 8. Undo last command
         invoker.undoLast();
 
-        System.out.println("\nU01 Bookings count: " + facade.getUserBookings("U01").size());
-        System.out.println("U02 Bookings count: " + facade.getUserBookings("U02").size());
+        // 6. Hand control to MVC Controller + ConsoleView
+        BookingController controller = new BookingController(facade, view, policies);
+        controller.start();
     }
 }
