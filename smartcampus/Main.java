@@ -2,6 +2,15 @@ package smartcampus;
 
 import smartcampus.Command.*;
 // TODO [Member 1 & Member 2]: Replace stub imports with real classes once ready
+
+//member 2 imports
+import java.util.List;
+import smartcampus.decorator.BasicFacility;
+import smartcampus.decorator.Facility;
+import smartcampus.model.User;
+import smartcampus.model.UserCategory;
+import smartcampus.strategy.FacultyPriorityPolicy;
+import smartcampus.strategy.StudentDurationLimitPolicy;
 import smartcampus.stubs.*;
 
 public class Main {
@@ -60,5 +69,18 @@ public class Main {
 
         System.out.println("\nU01 Bookings count: " + receiver.listBookingsByUser("U01").size());
         System.out.println("U02 Bookings count: " + receiver.listBookingsByUser("U02").size());
+
+        // M2: strategy demo (same requests, 2 policies)
+        List<User> users = List.of(new User("U01", "Sara", UserCategory.STUDENT));
+        List<Facility> facilities = List.of(new BasicFacility("F01", "Study Room", "STUDY_ROOM", 6, 5.0));
+
+        smartcampus.model.TimeSlot threeHours = new smartcampus.model.TimeSlot("2026-12-20", "09:00", "12:00");
+        smartcampus.strategy.BookingPolicy policy = new StudentDurationLimitPolicy(users, facilities);
+
+        System.out.println(policy.getPolicyName() + ": " + policy.isAllowed("U01", "F01", threeHours, 3));
+
+        policy = new FacultyPriorityPolicy(users, facilities);
+
+        System.out.println(policy.getPolicyName() + ": " + policy.isAllowed("U01", "F01", threeHours, 3));
     }
 }
