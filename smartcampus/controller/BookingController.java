@@ -26,12 +26,13 @@ public class BookingController {
     public void start() {
         while (true) {
             view.showMenu();
+            view.displayMessage("Choose an option: ");
             if (!view.hasInput()) {
                 view.displayMessage("Input stream closed. Exiting.");
                 return;
             }
 
-            String option = view.readInput("Choose an option: ");
+            String option = view.readInput("");
             try {
                 switch (option) {
                     case "1": {
