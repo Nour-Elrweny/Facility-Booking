@@ -23,11 +23,31 @@ Course: CSE336s — Software Design Patterns (Fall 2026)
 
 This is a Software Design Patterns course project about a desktop application that reserves shared campus facilities, such as study rooms, meeting rooms, or sports courts.
 
-## 3. Java Version
+## 3. Project Structure
+
+```text
+src/
+└── smartcampus/
+    ├── command/                  # Command Pattern (Booking Operations & Undo)
+    │   ├── Command.java
+    │   ├── CommandInvoker.java
+    │   ├── BookSlotCommand.java
+    │   ├── CancelBookingCommand.java
+    │   └── CompleteBookingCommand.java
+    │
+    ├── model/                    # Domain Entities, State, Strategy, Observer & Decorator
+    │
+    ├── controller/               # FacilityBookingController (MVC Controller)
+    │
+    ├── view/                     # ConsoleBookingView (MVC View)
+    │
+    └── Main.java                 # Runnable End-to-End Demo Entry Point
+```
+## 4. Java Version
 
 Environment: Java (JDK 17+ / NetBeans Ant Project)
 
-## 4. Run Instructions
+## 5. Run Instructions
 
 Follow these steps to run the project:
 
@@ -54,26 +74,6 @@ javac -d out src/*.java
 java -cp out [MainClassName]
 ```
 
-## 5. Project Structure
-
-```text
-src/
-└── smartcampus/
-    ├── command/                  # Command Pattern (Booking Operations & Undo)
-    │   ├── Command.java
-    │   ├── CommandInvoker.java
-    │   ├── BookSlotCommand.java
-    │   ├── CancelBookingCommand.java
-    │   └── CompleteBookingCommand.java
-    │
-    ├── model/                    # Domain Entities, State, Strategy, Observer & Decorator
-    │
-    ├── controller/               # FacilityBookingController (MVC Controller)
-    │
-    ├── view/                     # ConsoleBookingView (MVC View)
-    │
-    └── Main.java                 # Runnable End-to-End Demo Entry Point
-```
 
 ## 6. Demonstration Sequence
 
