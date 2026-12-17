@@ -27,11 +27,7 @@ This is a Software Design Patterns course project for a Java console application
 ```text
 src/
 └── smartcampus/
-
-    ├── command/                  # Command Pattern (Booking Operations & Undo)
-
     ├── Command/                  # Command Pattern (Booking Operations & Undo)
-
     │   ├── Command.java
     │   ├── CommandInvoker.java
     │   ├── BookSlotCommand.java
@@ -146,11 +142,8 @@ The following sequence describes the exact order used to demonstrate the applica
 | Member | Core Technical Responsibilities | Design Patterns & Domain Logic | Deliverables & Demo Responsibilities |
 |---|---|---|---|
 | **Member 1** – Core Model & Lifecycle | Implement `Facility`, `TimeSlot`, `User`, and `Booking` entities, in-memory repository, and sample data. | **State Pattern:** Manage slot and booking lifecycles and prevent invalid state transitions (e.g., double-booking or completing a cancelled slot). | Draft the Problem Overview and State/Model mapping for the Design Report. Explain the domain model and state rules during Q&A. |
-| **Member 2** – Policies & Validation | Implement the policy engine, user categories (Student, Faculty/Staff), capacity checks, and rule validation. | **Strategy Pattern:** Implement interchangeable booking policies, including maximum duration, priority, and advance-window rules. | Own the UML Class Diagram, combining all members' class designs into one diagram showing MVC and all six patterns. Demonstrate policy switching during the live demo. |
-| **Member 3** – Operations & Execution | Implement core booking operations: creation, cancellation, completion, and listing user bookings. | **Command Pattern:** Encapsulate booking actions using `BookSlotCommand`, `CancelBookingCommand`, and `CompleteBookingCommand`, with execution and rejection handling. | Own the project structure, `Main` runnable demo script, and end-to-end build verification. Explain command execution during Q&A. |
+| **Member 2** – Policies & Validation | Implement the policy engine, user categories (Student, Faculty/Club), capacity checks, and rule validation. | **Strategy Pattern:** Implement interchangeable booking policies, including maximum duration, priority, and advance-window rules. | Own the UML Class Diagram, combining all members' class designs into one diagram showing MVC and all six patterns. Demonstrate policy switching during the live demo. |
+| **Member 3** – Operations & Execution | Implement core booking operations: creation, cancellation, completion, and listing user bookings. | **Command Pattern:** Encapsulate booking actions using `BookSlotCommand`, `CancelBookingCommand`, and `CompleteBookingCommand`, with execution and rejection handling. | Own the NetBeans project structure, `Main` runnable demo script, and end-to-end build verification. Explain command execution during Q&A. |
 | **Member 4** – UI & Control Flow | Implement the console UI and menus, input parsing, and controller routing between user input and the backend. | **MVC Pattern:** Enforce strict separation between the Model, Console View, and Controller. | Own the README (team information, Java version, run instructions, and exact demonstration sequence). Walk through the UI-to-Controller flow during the demo. |
-
-| **Member 5** – Events, Integration & QA | Implement event listeners (`ConfirmationNotifier`, `AuditLogObserver`), subsystem wiring, and edge-case/invalid-input test scenarios. | **Observer Pattern + Facade Pattern:** Trigger independent reactions to booking changes and provide a clean `BookingSystemFacade` entry point for the Controller. | Compile and finalize the 3–5 page Design Report, collecting pattern write-ups from everyone. Run failure and invalid-case scenarios during the live demo. |
-
-| **Member 5** – Events, Integration & QA | Implement event listeners (`UserConfirmationNotifier`, `AuditLogObserver`), subsystem wiring, and edge-case/invalid-input test scenarios. | **Observer Pattern + Facade Pattern:** Trigger independent reactions to booking changes and provide a clean `BookingSystemFacade` entry point for the Controller. | Compile and finalize the 3–5 page Design Report, collecting pattern write-ups from everyone. Run failure and invalid-case scenarios during the live demo. |
+| **Member 5** – Events, Integration & QA | Implement event listeners (`ConfirmationNotifier`, `AuditLogObserver`), subsystem wiring, and edge-case/invalid-input test scenarios. | **Observer Pattern + Facade Pattern:** Trigger independent reactions to booking changes and provide a clean `BookingSystemFacade` entry point for the Controller. | Compile and finalize the 3–5 page Design Report, collecting pattern write-ups from everyone. Run failure and invalid-case scenarios during the live demo. | 
 
