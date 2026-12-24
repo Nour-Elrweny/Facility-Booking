@@ -18,7 +18,6 @@ public class CommandInvoker {
             }
             return ok;
         } catch (IllegalArgumentException | IllegalStateException ex) {
-            // TODO [Member 4 / Member 5]: Route formatted error messages to View/Logger if needed
             System.out.println("[Invoker] Result: REJECTED -> " + ex.getMessage());
             return false;
         }

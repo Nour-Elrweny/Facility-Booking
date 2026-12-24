@@ -1,10 +1,7 @@
 package smartcampus;
 
 import java.util.List;
-import smartcampus.Command.BookSlotCommand;
-import smartcampus.Command.CancelBookingCommand;
 import smartcampus.Command.CommandInvoker;
-import smartcampus.Command.CompleteBookingCommand;
 import smartcampus.controller.BookingController;
 import smartcampus.decorator.AVEquipmentDecorator;
 import smartcampus.decorator.BasicFacility;
@@ -58,17 +55,17 @@ public class Main {
         BookingPolicy facultyPolicy = policies.get(1);
         facade.setBookingPolicy(studentPolicy); // default policy
 
-        // 5. Reproducible scripted demonstration of core flows & invalid cases
-        System.out.println("=== Automated Scenario D Demonstration ===");
-        invoker.executeCommand(new BookSlotCommand(facade, "U01", "F01", slotMorning, 4, studentPolicy));
-        invoker.executeCommand(new BookSlotCommand(facade, "U01", "F01", slotThreeHours, 3, studentPolicy));
-        invoker.executeCommand(new BookSlotCommand(facade, "U02", "F01", slotMorning, 3, facultyPolicy));
-        invoker.executeCommand(new BookSlotCommand(facade, "U02", "F02", slotMidday, 12, facultyPolicy));
-        invoker.executeCommand(new CancelBookingCommand(facade, "BK-1"));
-        invoker.executeCommand(new BookSlotCommand(facade, "U02", "F01", slotMorning, 4, facultyPolicy));
-        invoker.executeCommand(new CompleteBookingCommand(facade, "BK-2"));
-        invoker.executeCommand(new CancelBookingCommand(facade, "BK-2"));
-        invoker.undoLast();
+        // // 5. Reproducible scripted demonstration of core flows & invalid cases
+        // System.out.println("=== Automated Scenario D Demonstration ===");
+        // invoker.executeCommand(new BookSlotCommand(facade, "U01", "F01", slotMorning, 4, studentPolicy));
+        // invoker.executeCommand(new BookSlotCommand(facade, "U01", "F01", slotThreeHours, 3, studentPolicy));
+        // invoker.executeCommand(new BookSlotCommand(facade, "U02", "F01", slotMorning, 3, facultyPolicy));
+        // invoker.executeCommand(new BookSlotCommand(facade, "U02", "F02", slotMidday, 12, facultyPolicy));
+        // invoker.executeCommand(new CancelBookingCommand(facade, "BK-1"));
+        // invoker.executeCommand(new BookSlotCommand(facade, "U02", "F01", slotMorning, 4, facultyPolicy));
+        // invoker.executeCommand(new CompleteBookingCommand(facade, "BK-2"));
+        // invoker.executeCommand(new CancelBookingCommand(facade, "BK-2"));
+        // invoker.undoLast();
 
         // 6. Hand control to MVC Controller + ConsoleView
         BookingController controller = new BookingController(facade, view, policies);
