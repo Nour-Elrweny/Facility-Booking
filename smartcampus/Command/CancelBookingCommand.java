@@ -16,13 +16,8 @@ public class CancelBookingCommand implements Command {
 
     @Override
     public boolean execute() {
-        Booking booking = facade.getBookingById(bookingId);
-        if (booking == null) {
-            throw new IllegalArgumentException("Booking not found: " + bookingId);
-        }
-        booking.cancel(); // Delegates to BookingState and frees slot
-        cancelled = true;
-        return true;
+        cancelled = facade.cancelBooking(bookingId);
+        return cancelled;
     }
 
     @Override

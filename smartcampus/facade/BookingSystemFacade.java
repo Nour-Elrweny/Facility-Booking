@@ -4,10 +4,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import smartcampus.Command.BookSlotCommand;
-import smartcampus.Command.CancelBookingCommand;
 import smartcampus.Command.CommandInvoker;
-import smartcampus.Command.CompleteBookingCommand;
 import smartcampus.decorator.Facility;
 import smartcampus.model.Booking;
 import smartcampus.model.TimeSlot;
@@ -75,6 +72,10 @@ public class BookingSystemFacade {
         return facility.getFreeSlots();
     }
 
+    public BookingPolicy getBookingPolicy() {
+        return activePolicy;
+    }
+
     public void setBookingPolicy(BookingPolicy policy) {
         this.activePolicy = policy;
     }
@@ -91,7 +92,7 @@ public class BookingSystemFacade {
         if (slot == null) {
             throw new IllegalArgumentException("TimeSlot cannot be null.");
         }
-        if (activePolicy != null && !activePolicy.isAllowed(userId, facilityId, slot, attendees)) {
+        if (activePolicy != null && !activePolicy.isAllowed(user, facility, slot, attendees)) {
             throw new IllegalStateException("Rejected by policy: " + activePolicy.getPolicyName());
         }
         if (attendees <= 0 || attendees > facility.getCapacity() || !facility.isSlotFree(slot)) {
@@ -105,22 +106,14 @@ public class BookingSystemFacade {
         return booking;
     }
 
-    public boolean executeBookSlot(String userId, String facilityId, TimeSlot slot, int attendees, BookingPolicy policy) {
-        BookSlotCommand cmd = new BookSlotCommand(this, userId, facilityId, slot, attendees, policy);
-        return invoker.executeCommand(cmd);
-    }
-
     public boolean cancelBooking(String bookingId) {
         Booking booking = bookings.get(bookingId);
         if (booking == null) {
             throw new IllegalArgumentException("Booking not found: " + bookingId);
         }
-        CancelBookingCommand cmd = new CancelBookingCommand(this, bookingId);
-        boolean ok = invoker.executeCommand(cmd);
-        if (ok) {
-            eventManager.notifyObservers(BookingEventType.CANCELLED, booking);
-        }
-        return ok;
+        booking.cancel();
+        eventManager.notifyObservers(BookingEventType.CANCELLED, booking);
+        return true;
     }
 
     public boolean completeBooking(String bookingId) {
@@ -128,12 +121,9 @@ public class BookingSystemFacade {
         if (booking == null) {
             throw new IllegalArgumentException("Booking not found: " + bookingId);
         }
-        CompleteBookingCommand cmd = new CompleteBookingCommand(this, bookingId);
-        boolean ok = invoker.executeCommand(cmd);
-        if (ok) {
-            eventManager.notifyObservers(BookingEventType.COMPLETED, booking);
-        }
-        return ok;
+        booking.complete();
+        eventManager.notifyObservers(BookingEventType.COMPLETED, booking);
+        return true;
     }
 
     public Booking getBookingById(String bookingId) {
@@ -169,3 +159,5 @@ public class BookingSystemFacade {
         return auditLog.getLogs();
     }
 }
+
+

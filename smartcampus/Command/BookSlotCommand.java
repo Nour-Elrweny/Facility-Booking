@@ -30,12 +30,14 @@ public class BookSlotCommand implements Command {
 
     @Override
     public boolean execute() {
-        BookingPolicy previous = null;
-        if (policy != null) {
-            facade.setBookingPolicy(policy);
+        BookingPolicy previous = facade.getBookingPolicy();
+        if (policy != null) facade.setBookingPolicy(policy);
+        try {
+            createdBooking = facade.bookFacility(userId, facilityId, slot, attendees);
+            return createdBooking != null;
+        } finally {
+            facade.setBookingPolicy(previous);
         }
-        createdBooking = facade.bookFacility(userId, facilityId, slot, attendees);
-        return createdBooking != null;
     }
 
     @Override

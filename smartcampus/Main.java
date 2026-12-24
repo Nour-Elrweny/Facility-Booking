@@ -51,11 +51,12 @@ public class Main {
 
         // 4. Configure policies (Strategy pattern)
         List<BookingPolicy> policies = List.of(
-                new StudentDurationLimitPolicy(facade.getAllUsers(), facade.getAllFacilities()),
-                new FacultyPriorityPolicy(facade.getAllUsers(), facade.getAllFacilities())
+                new StudentDurationLimitPolicy(),
+                new FacultyPriorityPolicy()
         );
         BookingPolicy studentPolicy = policies.get(0);
         BookingPolicy facultyPolicy = policies.get(1);
+        facade.setBookingPolicy(studentPolicy); // default policy
 
         // 5. Reproducible scripted demonstration of core flows & invalid cases
         System.out.println("=== Automated Scenario D Demonstration ===");

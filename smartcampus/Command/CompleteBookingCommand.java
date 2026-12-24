@@ -1,7 +1,6 @@
 package smartcampus.Command;
 
 import smartcampus.facade.BookingSystemFacade;
-import smartcampus.model.Booking;
 
 public class CompleteBookingCommand implements Command {
     private final BookingSystemFacade facade;
@@ -14,12 +13,7 @@ public class CompleteBookingCommand implements Command {
 
     @Override
     public boolean execute() {
-        Booking booking = facade.getBookingById(bookingId);
-        if (booking == null) {
-            throw new IllegalArgumentException("Booking not found: " + bookingId);
-        }
-        booking.complete(); // Delegates to BookingState
-        return true;
+        return facade.completeBooking(bookingId);
     }
 
     @Override

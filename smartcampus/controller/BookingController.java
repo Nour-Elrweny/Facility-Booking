@@ -1,6 +1,9 @@
 package smartcampus.controller;
 
 import java.util.List;
+import smartcampus.Command.BookSlotCommand;
+import smartcampus.Command.CancelBookingCommand;
+import smartcampus.Command.CompleteBookingCommand;
 import smartcampus.decorator.Facility;
 import smartcampus.facade.BookingSystemFacade;
 import smartcampus.model.Booking;
@@ -145,16 +148,14 @@ public class BookingController {
             throw new IllegalArgumentException("Available slot not found matching: " + slotId);
         }
 
-        Booking booking = facade.bookFacility(userId, facilityId, matchedSlot, attendees);
-        if (booking == null) {
-            view.displayMessage("Booking failed.");
-            return;
-        }
-        view.displayMessage("Booking created: " + booking);
+        boolean ok = facade.getInvoker().executeCommand(new BookSlotCommand(
+                facade, userId, facilityId, matchedSlot, attendees, null));
+        view.displayMessage(ok ? "Booking created." : "Booking failed.");
     }
 
     public void handleCancelBooking(String bookingId) {
-        boolean ok = facade.cancelBooking(bookingId);
+        boolean ok = facade.getInvoker().executeCommand(
+                new CancelBookingCommand(facade, bookingId));
         if (ok) {
             view.displayMessage("Booking cancelled successfully.");
         } else {
@@ -163,7 +164,8 @@ public class BookingController {
     }
 
    public void handleCompleteBooking(String bookingId) {
-        boolean ok = facade.completeBooking(bookingId);
+        boolean ok = facade.getInvoker().executeCommand(
+                new CompleteBookingCommand(facade, bookingId));
         if (ok) {
             view.displayMessage("Booking completed successfully.");
         } else {
@@ -192,7 +194,7 @@ public class BookingController {
 
     public void handleUndoLast() {
         boolean undone = facade.getInvoker().undoLast();
-        view.displayMessage(undone ? "Last command undone." : "Nothing to undo.");
+        view.displayMessage(undone ? "Last command undone." : "Nothing was undone.");
     }
 
     private void choosePolicy() {

@@ -11,7 +11,6 @@ public class ConfirmedState implements BookingState {
 
     @Override
     public void complete(Booking booking) {
-        booking.getSlot().setBooked(false);
         booking.setState(new CompletedState());
     }
 
